@@ -1,1 +1,11 @@
 
+.venv/
+.idea/
+__pycache__/
+*.pyc
+.env
+*.db
+visionlens
+static/uploads/*
+static/detections/*
+
