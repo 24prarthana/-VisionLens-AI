@@ -1,0 +1,308 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>VisionLens AI | Intelligent Object Detection</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+
+<body>
+
+<header class="navbar">
+    <a href="{{ url_for('home') }}" class="logo">
+        <span class="logo-mark">V</span>
+        <span>VisionLens <span class="logo-ai">AI</span></span>
+    </a>
+
+    <nav class="nav-links">
+        <a href="{{ url_for('home') }}" class="active">Dashboard</a>
+        <a href="{{ url_for('history') }}">Detection History</a>
+        <span class="username">{{ current_username }}</span>
+
+        <form action="{{ url_for('logout') }}" method="POST">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+            <button class="nav-button" type="submit">Sign out</button>
+        </form>
+    </nav>
+</header>
+
+<main class="container">
+
+    <section class="hero">
+        <div class="hero-content">
+            <span class="eyebrow">INTELLIGENT COMPUTER VISION</span>
+            <h1>See beyond the <span>ordinary.</span></h1>
+            <p>
+                Discover the power of artificial intelligence.
+                Upload an image and let VisionLens AI identify
+                everyday objects with precision.
+            </p>
+            <div class="hero-note">
+                <span class="status-dot"></span>
+                Powered by YOLO Object Detection
+            </div>
+        </div>
+        <div class="hero-decoration">
+            <div class="hero-circle circle-one"></div>
+            <div class="hero-circle circle-two"></div>
+            <div class="hero-symbol">V.</div>
+        </div>
+    </section>
+
+    {% with messages = get_flashed_messages(with_categories=true) %}
+        {% for category, message in messages %}
+            <div class="alert {{ category }}">{{ message }}</div>
+        {% endfor %}
+    {% endwith %}
+
+    <section class="upload-card">
+        <div class="section-heading">
+            <div>
+                <span class="eyebrow">IMAGE ANALYSIS</span>
+                <h2>Start your analysis</h2>
+                <p>Upload an image to identify and analyse the objects within it.</p>
+            </div>
+            <span class="step-label">01 / UPLOAD</span>
+        </div>
+
+        <form method="POST" enctype="multipart/form-data">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+
+            <label for="image" class="upload-area">
+                <div class="upload-icon">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                         stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M12 16V4"></path>
+                        <path d="m7 9 5-5 5 5"></path>
+                        <path d="M20 16.5v2A1.5 1.5 0 0 1 18.5 20h-13A1.5 1.5 0 0 1 4 18.5v-2"></path>
+                    </svg>
+                </div>
+
+                <h3>Choose an image to analyse</h3>
+                <p>Drag your image here or <span>browse files</span></p>
+                <small>JPG, JPEG, PNG or WEBP · Maximum file size 8 MB</small>
+
+                <input
+                    type="file"
+                    name="image"
+                    id="image"
+                    accept=".jpg,.jpeg,.png,.webp"
+                    required
+                >
+            </label>
+
+            <div class="preview-container" id="previewContainer">
+                <img id="previewImage" alt="Selected image preview">
+                <div class="preview-details">
+                    <span class="preview-label">SELECTED IMAGE</span>
+                    <p id="fileName"></p>
+                </div>
+            </div>
+
+            <button type="submit" class="primary-button">
+                Analyse Image
+                <span>→</span>
+            </button>
+        </form>
+    </section>
+
+    {% if result %}
+
+    <section class="results-section">
+
+        <div class="section-heading results-heading">
+            <div>
+                <span class="eyebrow">ANALYSIS COMPLETE</span>
+                <h2>Your detection results</h2>
+                <p>Review the original image and the objects identified by VisionLens AI.</p>
+            </div>
+            <span class="result-status"><span></span> Completed</span>
+        </div>
+
+        <div class="image-grid">
+
+            <div class="image-card">
+                <div class="image-card-heading">
+                    <h3>Original image</h3>
+                    <span>01</span>
+                </div>
+                <img
+                    src="{{ url_for('static', filename='uploads/' + result.original_image) }}"
+                    alt="Original uploaded image"
+                >
+            </div>
+
+            <div class="image-card">
+                <div class="image-card-heading">
+                    <h3>Detection output</h3>
+                    <span>02</span>
+                </div>
+                <img
+                    src="{{ url_for('static', filename='detections/' + result.result_image) }}"
+                    alt="YOLO object detection result"
+                >
+            </div>
+
+        </div>
+
+        <div class="section-heading analytics-heading">
+            <div>
+                <span class="eyebrow">PERFORMANCE OVERVIEW</span>
+                <h2>Detection analytics</h2>
+                <p>A closer look at the results generated from your image.</p>
+            </div>
+        </div>
+
+        <div class="stats-grid">
+
+            <div class="stat-card">
+                <span class="stat-label">TOTAL OBJECTS</span>
+                <h2>{{ result.total_objects }}</h2>
+                <p>Objects identified in image</p>
+                <div class="stat-line"></div>
+            </div>
+
+            <div class="stat-card">
+                <span class="stat-label">UNIQUE CATEGORIES</span>
+                <h2>{{ result.unique_categories }}</h2>
+                <p>Different object categories</p>
+                <div class="stat-line"></div>
+            </div>
+
+            <div class="stat-card">
+                <span class="stat-label">AVERAGE CONFIDENCE</span>
+                <h2>{{ result.average_confidence }}<small>%</small></h2>
+                <p>Average model confidence</p>
+                <div class="stat-line"></div>
+            </div>
+
+        </div>
+
+        <div class="analytics-grid">
+
+            <div class="analytics-card">
+                <div class="card-heading">
+                    <div>
+                        <span class="eyebrow">OBJECT DISTRIBUTION</span>
+                        <h3>Category breakdown</h3>
+                    </div>
+                </div>
+
+                {% if result.categories %}
+
+                    {% for category in result.categories %}
+
+                    <div class="category-row">
+                        <div class="category-info">
+                            <span>{{ category.name }}</span>
+                            <strong>{{ category.count }}</strong>
+                        </div>
+
+                        <div class="progress-track">
+                            <div
+                                class="progress-fill"
+                                style="width: {{ (category.count / result.total_objects * 100) if result.total_objects else 0 }}%;"
+                            ></div>
+                        </div>
+                    </div>
+
+                    {% endfor %}
+
+                {% else %}
+                    <p class="empty-message">No objects detected in this image.</p>
+                {% endif %}
+            </div>
+
+            <div class="analytics-card">
+                <div class="card-heading">
+                    <div>
+                        <span class="eyebrow">DETECTION INFORMATION</span>
+                        <h3>Detection details</h3>
+                    </div>
+                </div>
+
+                {% if result.detections %}
+
+                <div class="table-wrapper">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Object category</th>
+                                <th>Confidence</th>
+                            </tr>
+                        </thead>
+
+                        <tbody>
+                            {% for detection in result.detections %}
+                            <tr>
+                                <td>{{ detection.name }}</td>
+                                <td>
+                                    <span class="confidence-value">
+                                        {{ detection.confidence }}%
+                                    </span>
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+
+                {% else %}
+                    <p class="empty-message">No objects were detected.</p>
+                {% endif %}
+            </div>
+
+        </div>
+
+    </section>
+
+    {% endif %}
+
+</main>
+
+<footer>
+    <div class="footer-brand">VisionLens <span>AI</span></div>
+    <p>Intelligent vision. Meaningful insights.</p>
+    <small>© 2026 VisionLens AI. All rights reserved.</small>
+</footer>
+
+<script>
+    const imageInput = document.getElementById("image");
+    const previewImage = document.getElementById("previewImage");
+    const previewContainer = document.getElementById("previewContainer");
+    const fileName = document.getElementById("fileName");
+
+    imageInput.addEventListener("change", function () {
+        const file = this.files[0];
+
+        if (!file) {
+            previewContainer.style.display = "none";
+            return;
+        }
+
+        if (file.size > 8 * 1024 * 1024) {
+            alert("Maximum image size is 8 MB.");
+            this.value = "";
+            previewContainer.style.display = "none";
+            return;
+        }
+
+        const validTypes = ["image/jpeg", "image/png", "image/webp"];
+
+        if (!validTypes.includes(file.type)) {
+            alert("Please select a JPG, PNG or WEBP image.");
+            this.value = "";
+            previewContainer.style.display = "none";
+            return;
+        }
+
+        previewImage.src = URL.createObjectURL(file);
+        fileName.textContent = file.name;
+        previewContainer.style.display = "flex";
+    });
+</script>
+
+</body>
+</html>

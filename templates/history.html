@@ -1,0 +1,139 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Detection History | VisionLens AI</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+
+<body>
+
+<header class="navbar">
+
+    <a href="{{ url_for('home') }}" class="logo">
+        VisionLens <span>AI</span>
+    </a>
+
+    <nav class="nav-links">
+        <a href="{{ url_for('home') }}">Dashboard</a>
+        <a href="{{ url_for('history') }}">Detection History</a>
+        <span class="username">{{ current_username }}</span>
+
+        <form action="{{ url_for('logout') }}" method="POST">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+            <button class="nav-button" type="submit">Logout</button>
+        </form>
+    </nav>
+
+</header>
+
+<main class="container">
+
+    <section class="hero">
+        <span class="eyebrow">YOUR ACTIVITY</span>
+        <h1>Detection <span>History.</span></h1>
+        <p>View and manage your previous object detection results.</p>
+    </section>
+
+    {% with messages = get_flashed_messages(with_categories=true) %}
+        {% for category, message in messages %}
+            <div class="alert {{ category }}">{{ message }}</div>
+        {% endfor %}
+    {% endwith %}
+
+    {% if records %}
+
+        <div class="history-grid">
+
+            {% for record in records %}
+
+            <article class="history-card">
+
+                <img
+                    src="{{ url_for('static', filename='detections/' + record.result_image) }}"
+                    alt="Detection result"
+                >
+
+                <div class="history-content">
+
+                    <h3>Detection #{{ record.id }}</h3>
+
+                    <p class="history-date">
+                        {{ record.created_at[:19].replace("T", " ") }}
+                    </p>
+
+                    <div class="history-stats">
+                        <div>
+                            <span>Objects</span>
+                            <strong>{{ record.total_objects }}</strong>
+                        </div>
+
+                        <div>
+                            <span>Categories</span>
+                            <strong>{{ record.unique_categories }}</strong>
+                        </div>
+
+                        <div>
+                            <span>Confidence</span>
+                            <strong>{{ record.average_confidence }}%</strong>
+                        </div>
+                    </div>
+
+                    {% if record.detections %}
+                    <div class="history-objects">
+                        <strong>Detected:</strong>
+
+                        {% for item in record.detections %}
+                            <span class="object-tag">{{ item.name }}</span>
+                        {% endfor %}
+                    </div>
+                    {% endif %}
+
+                    <form
+                        method="POST"
+                        action="{{ url_for('delete_history', record_id=record.id) }}"
+                        onsubmit="return confirm('Delete this detection record?');"
+                    >
+                        <input
+                            type="hidden"
+                            name="csrf_token"
+                            value="{{ csrf_token }}"
+                        >
+
+                        <button class="delete-button" type="submit">
+                            Delete Record
+                        </button>
+                    </form>
+
+                </div>
+
+            </article>
+
+            {% endfor %}
+
+        </div>
+
+    {% else %}
+
+        <div class="empty-state">
+            <div class="empty-icon">⌕</div>
+            <h2>No detection history yet</h2>
+            <p>Upload your first image to start building your history.</p>
+
+            <a href="{{ url_for('home') }}" class="primary-button">
+                Start Detection
+            </a>
+        </div>
+
+    {% endif %}
+
+</main>
+
+<footer>
+    <p>© 2026 VisionLens AI | Intelligent Object Detection Platform</p>
+</footer>
+
+</body>
+</html>

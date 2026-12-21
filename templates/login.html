@@ -1,0 +1,67 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Login | VisionLens AI</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+
+<body class="auth-body">
+
+<div class="auth-card">
+
+    <a href="{{ url_for('login') }}" class="logo">
+        VisionLens <span>AI</span>
+    </a>
+
+    <span class="eyebrow">WELCOME BACK</span>
+    <h1>Sign in</h1>
+    <p>Access your AI detection dashboard.</p>
+
+    {% with messages = get_flashed_messages(with_categories=true) %}
+        {% for category, message in messages %}
+            <div class="alert {{ category }}">{{ message }}</div>
+        {% endfor %}
+    {% endwith %}
+
+    {% if error_message %}
+        <div class="alert danger">{{ error_message }}</div>
+    {% endif %}
+
+    <form method="POST">
+
+        <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+
+        <label>Email Address</label>
+        <input
+            type="email"
+            name="email"
+            placeholder="Enter your email"
+            required
+        >
+
+        <label>Password</label>
+        <input
+            type="password"
+            name="password"
+            placeholder="Enter your password"
+            required
+        >
+
+        <button class="primary-button" type="submit">
+            Login to Dashboard
+        </button>
+
+    </form>
+
+    <p class="auth-switch">
+        Don't have an account?
+        <a href="{{ url_for('register') }}">Create Account</a>
+    </p>
+
+</div>
+
+</body>
+</html>
